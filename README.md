@@ -4,9 +4,9 @@
 
 # diuQC: Differential Isoform Usage Quality Control
 
-[![Website](https://img.shields.io/badge/website-diuQC-16324f)](https://dongazpachowr.github.io/diuqc/)
-[![Example report](https://img.shields.io/badge/example-report-2a6fdb)](https://dongazpachowr.github.io/diuqc/reports/mbrain/qc_report.html)
-[![Reading guide](https://img.shields.io/badge/reading-guide-e06a2c)](https://dongazpachowr.github.io/diuqc/guide/)
+[![Website](https://img.shields.io/badge/website-diuQC-16324f)](https://dongazpachowr.github.io/diuQC/)
+[![Example report](https://img.shields.io/badge/example-report-2a6fdb)](https://dongazpachowr.github.io/diuQC/reports/mbrain/qc_report.html)
+[![Reading guide](https://img.shields.io/badge/reading-guide-e06a2c)](https://dongazpachowr.github.io/diuQC/guide/)
 
 Quality control of isoform count data **before** a differential isoform
 usage (DIU / DTU) analysis, for short- and long-read RNA-seq.
