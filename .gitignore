@@ -9,3 +9,4 @@ dist/
 *.parquet
 results/
 .venv/
+!src/diuqc/data/*.tsv.gz
