@@ -1,0 +1,6 @@
+metric	reads	direction	green	amber	n_ref	source
+replicates_min	all	low	7	3	0	literature: < 3 no method controls the FDR (Soneson and Delorenzi 2013); < 7 DESeq2 does not replace outliers
+cramer_v	all	high	0.3	0.7	0	proposed: association with the condition (Nygaard et al. 2016)
+depth_confounding	all	high	0.5	0.8	0	proposed: rank-biserial correlation of library size
+n_outlier_samples	all	high	0	1	0	proposed: fence of arrayQualityMetrics
+dense_signal	all	high	0	1	0	frozen DIU method: dense-signal warning
