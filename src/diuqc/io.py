@@ -1,7 +1,7 @@
 """
 io.py
 
-Input and output of diuqc. A dataset is a folder in the format of the
+Input and output of diuQC. A dataset is a folder in the format of the
 DIU benchmark (resbench): ``counts.tsv.gz`` (transcripts x samples,
 index ``transcript``), ``design.tsv`` (``sample``, ``condition`` and
 optional covariates, every other column being a covariate) and

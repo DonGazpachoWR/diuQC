@@ -1,7 +1,7 @@
 """
 density.py
 
-Signal-density module of diuqc, the only one that uses the contrast.
+Signal-density module of diuQC, the only one that uses the contrast.
 Every unit is tested between the two conditions with the beta-binomial
 z test of the rho trend (estimated within each condition, so the
 difference between conditions does not widen it), and the empirical
@@ -12,8 +12,9 @@ b = 4.3 exp(-0.26 log10 N)). A stratum with sigma* above
 ``DENSE_SIGMA`` and a Storey null fraction below ``DENSE_PI0`` raises
 the dense-signal warning of the frozen DIU method: with so many changes
 the central window is no longer null and an empirical null hides them.
+The z-scores are returned for the figure of the report.
 
-Version: 0.1
+Version: 0.2
 Author: Adrian Berenguer-Agustí (I2SysBio-CSIC)
 Date: 2026-11-30
 """
@@ -168,7 +169,7 @@ def null_table(z_values: np.ndarray, depth: np.ndarray) -> pd.DataFrame:
 
 
 def run(units: Units, conditions: np.ndarray, first: str
-        ) -> tuple[list[dict], pd.DataFrame | None]:
+        ) -> tuple[list[dict], pd.DataFrame, np.ndarray]:
     """All the metrics of the signal-density module.
 
     Args:
@@ -177,8 +178,8 @@ def run(units: Units, conditions: np.ndarray, first: str
         first: Condition taken as the first of the contrast.
 
     Returns:
-        Rows ``sigma_max``, ``pi0_min`` and ``dense_signal``, and the
-        table of strata.
+        Rows ``sigma_max``, ``pi0_min`` and ``dense_signal``, the
+        table of strata and the z-scores of the units.
     """
     keep = one_unit_per_gene(units.genes, UNIT_SEED)
     kept = units.take(keep)
@@ -197,6 +198,6 @@ def run(units: Units, conditions: np.ndarray, first: str
                     f"1 when a stratum has sigma* > {DENSE_SIGMA} and "
                     f"pi0 < {DENSE_PI0}: an empirical null would hide "
                     f"real changes")]
-    result = (rows, table)
+    result = (rows, table, z_values)
 
     return result

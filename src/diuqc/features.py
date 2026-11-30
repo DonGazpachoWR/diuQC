@@ -1,7 +1,7 @@
 """
 features.py
 
-Row format of the metrics of diuqc. Every module returns a list of
+Row format of the metrics of diuQC. Every module returns a list of
 rows with the module, the metric, its scope (``dataset``,
 ``group:<condition>``, ``contrast``, ``sample:<name>`` or
 ``group:<condition>/without:<samples>``), the value and a reason that

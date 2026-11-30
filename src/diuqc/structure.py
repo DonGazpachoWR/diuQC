@@ -1,7 +1,7 @@
 """
 structure.py
 
-Hidden-structure module of diuqc, within each condition so that the
+Hidden-structure module of diuQC, within each condition so that the
 contrast plays no part. The standardised residuals of the units are
 decomposed by principal components (samples as variables); a shared
 factor such as a hidden batch shows as a first component that carries

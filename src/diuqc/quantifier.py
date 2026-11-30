@@ -1,17 +1,20 @@
 """
 quantifier.py
 
-Quantifier-artefact module of diuqc. Version 0.1 only detects the
+Quantifier-artefact module of diuQC. Version 0.1 only detects the
 signature of the quantifier, not its effect on the DIU test. Ties: two
 isoforms of a gene with the same count (>= ``TIE_MIN``) in at least
 ``TIE_FRACTION`` of the samples, as Bambu produces when it splits the
 reads of indistinguishable isoforms equally; their rate is compared
-with the rate between isoforms of different genes. Fractional counts
+with the rate between isoforms of different genes (``tie_excess``,
+amber from ``TIE_FOLD`` times that rate when at least
+``TIE_SHARE_FLOOR`` of the genes are tied). Fractional counts
 (EM quantifiers) and the share of incomplete-splice-match and
 mono-exonic isoforms among the units (SQANTI3 classification) are
-reported for information.
+reported for information. The tied pairs are kept for the figure of
+the report.
 
-Version: 0.1
+Version: 0.3
 Author: Adrian Berenguer-Agustí (I2SysBio-CSIC)
 Date: 2026-11-30
 """
@@ -35,6 +38,13 @@ TIE_FRACTION = 0.3
 TIE_MAX_ISOFORMS = 30
 # Seed of the pairing of isoforms of different genes.
 TIE_SEED = 3
+# Fold over the chance rate where tie_excess turns amber; it must
+# match the cut of tie_excess in thresholds.tsv.
+TIE_FOLD = 3.0
+# Smallest share of genes tied that can turn tie_excess amber.
+TIE_SHARE_FLOOR = 0.05
+# Largest number of tied pairs kept for the figure of the report.
+MAX_EXAMPLE_PAIRS = 200
 # SQANTI3 category of the incomplete splice matches.
 ISM_CATEGORY = "incomplete-splice_match"
 
@@ -57,19 +67,24 @@ def tied_pairs(first: np.ndarray, second: np.ndarray, need: int
     return result
 
 
-def tie_rows(units: Units) -> dict:
+def tie_stats(units: Units) -> dict:
     """Share of genes with a tied pair against the chance rate.
 
     Args:
         units: Binary units of all the samples.
 
     Returns:
-        Row ``tie_genes``.
+        ``observed`` (share of genes with a tied pair), ``expected``
+        (share expected from pairs of isoforms of different genes),
+        ``need`` (tied samples needed) and ``pairs`` (counts of the
+        two isoforms of up to ``MAX_EXAMPLE_PAIRS`` tied pairs, as
+        two arrays pairs x samples).
     """
     need = max(2, math.ceil(TIE_FRACTION * units.y.shape[1]))
     codes, uniques = pd.factorize(units.genes)
     tied = np.zeros(len(uniques), dtype=bool)
     n_pairs = np.zeros(len(uniques))
+    examples = []
     order = np.argsort(codes, kind="stable")
     bounds = np.flatnonzero(np.diff(codes[order])) + 1
     for rows in np.split(order, bounds):
@@ -79,6 +94,10 @@ def tie_rows(units: Units) -> dict:
                               need)
             tied[codes[rows[0]]] = bool(hits.any())
             n_pairs[codes[rows[0]]] = len(left)
+            if hits.any() and len(examples) < MAX_EXAMPLE_PAIRS:
+                first_hit = int(np.flatnonzero(hits)[0])
+                examples.append((rows[left[first_hit]],
+                                 rows[right[first_hit]]))
     # Chance rate: isoforms paired at random across different genes,
     # turned into the chance that a gene with as many pairs is tied.
     rng = np.random.default_rng(TIE_SEED)
@@ -88,10 +107,56 @@ def tie_rows(units: Units) -> dict:
     rate = tied_pairs(units.y[first[other]], units.y[second[other]],
                       need).mean()
     expected = float(np.mean(1 - (1 - rate) ** n_pairs))
-    result = feature(MODULE, "tie_genes", "dataset", tied.mean(),
-                     f"genes with two isoforms tied (>= {TIE_MIN}) in "
-                     f">= {need} samples; {expected:.2%} expected from "
-                     f"pairs of different genes")
+    index = np.array(examples, dtype=int).reshape(-1, 2)
+    result = {"observed": float(tied.mean()), "expected": expected,
+              "need": need, "pairs": (units.y[index[:, 0]],
+                                      units.y[index[:, 1]])}
+
+    return result
+
+
+def tie_cut(stats: dict) -> float:
+    """Share of genes tied where ``tie_excess`` reaches its cut.
+
+    Args:
+        stats: Output of ``tie_stats``.
+
+    Returns:
+        ``TIE_FOLD`` times the chance rate, and at least
+        ``TIE_SHARE_FLOOR``.
+    """
+    result = max(TIE_FOLD * stats["expected"], TIE_SHARE_FLOOR)
+
+    return result
+
+
+def tie_rows(stats: dict) -> list[dict]:
+    """Rows of the tied isoforms.
+
+    ``tie_excess`` is the share of genes tied over the chance rate,
+    with the rate counted as at least ``TIE_SHARE_FLOOR / TIE_FOLD``:
+    it reaches ``TIE_FOLD`` only when the ties exceed both
+    ``TIE_FOLD`` times chance and ``TIE_SHARE_FLOOR`` of the genes, so
+    a handful of ties in a dataset with almost none by chance (short
+    reads) is not flagged.
+
+    Args:
+        stats: Output of ``tie_stats``.
+
+    Returns:
+        Rows ``tie_genes`` and ``tie_excess``.
+    """
+    observed, expected = stats["observed"], stats["expected"]
+    fold = observed / expected if expected > 0 else math.inf
+    excess = observed * TIE_FOLD / tie_cut(stats)
+    result = [feature(MODULE, "tie_genes", "dataset", observed,
+                      f"genes with two isoforms tied (>= {TIE_MIN}) in "
+                      f">= {stats['need']} samples; {expected:.2%} "
+                      f"expected from pairs of different genes"),
+              feature(MODULE, "tie_excess", "dataset", excess,
+                      f"{observed:.1%} of genes tied, {fold:.1f} x the "
+                      f"chance rate ({expected:.2%}); amber from "
+                      f"{tie_cut(stats):.1%} of genes tied")]
 
     return result
 
@@ -133,7 +198,7 @@ def info_rows(dataset: Dataset, units: Units) -> list[dict]:
     return result
 
 
-def run(dataset: Dataset, units: Units) -> list[dict]:
+def run(dataset: Dataset, units: Units) -> tuple[list[dict], dict]:
     """All the metrics of the quantifier module.
 
     Args:
@@ -141,8 +206,9 @@ def run(dataset: Dataset, units: Units) -> list[dict]:
         units: Binary units of all the samples.
 
     Returns:
-        Metric rows.
+        Metric rows and the output of ``tie_stats``.
     """
-    result = [tie_rows(units)] + info_rows(dataset, units)
+    stats = tie_stats(units)
+    result = (tie_rows(stats) + info_rows(dataset, units), stats)
 
     return result

@@ -1,7 +1,7 @@
 """
 synthetic.py
 
-Synthetic isoform counts for the tests of diuqc: genes with two to four
+Synthetic isoform counts for the tests of diuQC: genes with two to four
 isoforms whose usage follows a Dirichlet-multinomial with a chosen
 overdispersion, and optional artefacts (an outlier sample, tied
 isoforms, a hidden batch within the conditions, sQTL-like clusters,

@@ -1,7 +1,7 @@
 """
 variance.py
 
-Variance module of diuqc: the overdispersion rho of the usage per depth
+Variance module of diuQC: the overdispersion rho of the usage per depth
 tercile (median, upper quantiles and tail, which the variance prior of
 a DIU method has to follow), per number of isoforms and dominance of
 the gene (Soneson et al. 2016), the share of units whose dispersion

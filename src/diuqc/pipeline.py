@@ -1,16 +1,17 @@
 """
 pipeline.py
 
-Order of the modules of diuqc. Every condition gets its own units and
+Order of the modules of diuQC. Every condition gets its own units and
 variance fit; the design, depth, variance, hidden-structure, outlier,
 genetic, quantifier and calibration modules work on them without the
 contrast, and only the signal-density module tests one condition
 against the other. When some samples are outliers, the variance,
 hidden-structure and outlier metrics of their condition are measured
 again without them (scope ``group:<c>/without:<samples>``), as an
-explanation that leaves the original flags untouched.
+explanation that leaves the original flags untouched. The result
+keeps what the figures of the report draw.
 
-Version: 0.1
+Version: 0.2
 Author: Adrian Berenguer-Agustí (I2SysBio-CSIC)
 Date: 2026-11-30
 """
@@ -43,7 +44,7 @@ MIN_REFIT = 3
 
 @dataclass
 class QcResult:
-    """Everything diuqc measures on one dataset.
+    """Everything diuQC measures on one dataset.
 
     Attributes:
         features: One flagged row per metric (``qc_features.tsv``).
@@ -53,6 +54,8 @@ class QcResult:
         saturation: Testable units per fraction of the reads.
         null_p: Pooled p-values of the null splits per condition.
         density_table: Empirical null per depth stratum, or None.
+        density_z: z-scores of the contrast, or None.
+        ties: Tied isoforms (``quantifier.tie_stats``).
         reads: ``short`` or ``long``.
         contrast: The two conditions compared, or None.
     """
@@ -67,6 +70,8 @@ class QcResult:
     reads: str
     contrast: tuple[str, str] | None
     covariates: pd.DataFrame = field(default_factory=pd.DataFrame)
+    density_z: np.ndarray | None = None
+    ties: dict = field(default_factory=dict)
 
 
 def resolve_contrast(dataset: Dataset, contrast: tuple[str, str] | None
@@ -190,8 +195,10 @@ def run_qc(dataset: Dataset, reads: str,
     sample_rows, stats_table = outliers.flag_samples(
         outliers.sample_stats(fits), samples["total"])
     rows += sample_rows
-    rows += quantifier.run(dataset, all_units)
+    quantifier_rows, ties = quantifier.run(dataset, all_units)
+    rows += quantifier_rows
     table = None
+    z_values = None
     if contrast is None:
         rows.append(density_grey())
     else:
@@ -199,7 +206,8 @@ def run_qc(dataset: Dataset, reads: str,
                                       .isin(contrast)]
         units = build_units(dataset.counts[chosen], dataset.gene_of)
         conditions = dataset.design.loc[chosen, "condition"].to_numpy()
-        density_rows, table = density.run(units, conditions, contrast[0])
+        density_rows, table, z_values = density.run(units, conditions,
+                                                    contrast[0])
         rows += density_rows
     flagged = stats_table.index[stats_table["outlier"]].to_list()
     rows += refit_rows(dataset, fits, flagged)
@@ -210,7 +218,8 @@ def run_qc(dataset: Dataset, reads: str,
                       fits=fits, pcas=pcas, saturation=curve,
                       null_p=null_p, density_table=table, reads=reads,
                       contrast=contrast,
-                      covariates=dataset.design[dataset.covariates])
+                      covariates=dataset.design[dataset.covariates],
+                      density_z=z_values, ties=ties)
 
     return result
 

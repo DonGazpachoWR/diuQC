@@ -1,7 +1,7 @@
 """
 outliers.py
 
-Outlier module of diuqc. Per unit: the share of the squared residuals
+Outlier module of diuQC. Per unit: the share of the squared residuals
 of a unit carried by its most extreme sample, among the units of
 highest rho (``loo_top``) and as the share of units where one sample
 carries more than half (``outlier_share``). Per sample: the mean

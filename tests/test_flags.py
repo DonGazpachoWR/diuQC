@@ -64,7 +64,7 @@ def test_missing_value_is_grey_and_uncut_is_info() -> None:
     assert flag_of("rho_q90_d0", None)["flag"] == "grey"
     row = flag_of("pc1_excess", 3.0)
     assert row["flag"] == "info"
-    assert "no reference cut" in row["reason"]
+    assert row["reason"] == "why"
 
 
 def test_signature_metrics_are_always_info() -> None:
@@ -89,7 +89,7 @@ def test_uncut_metric_gets_reference_percentile() -> None:
     table = add_flags(rows, CUTS, "long", refs)
     assert table.iloc[0]["flag"] == "info"
     assert table.iloc[0]["ref_percentile"] == pytest.approx(25.0)
-    assert "percentile 25 of 40" in table.iloc[0]["reason"]
+    assert table.iloc[0]["reason"] == "why"
     short = add_flags(rows, CUTS, "short", refs).iloc[0]
     assert pd.isna(short["ref_percentile"])
 
@@ -98,3 +98,13 @@ def test_packaged_references_load() -> None:
     table = load_references()
     assert {"long", "short"} <= set(table["reads"])
     assert set(table["scope"]) <= {"group", "contrast", "dataset"}
+
+
+def test_exclude_family_drops_it() -> None:
+    every = load_references()
+    family = every["family"].iloc[0]
+    kept = load_references(exclude_family=family)
+    assert family not in set(kept["family"])
+    assert len(kept) == (every["family"] != family).sum()
+    with pytest.raises(ValueError, match="not in the references"):
+        load_references(exclude_family="no_such_family")

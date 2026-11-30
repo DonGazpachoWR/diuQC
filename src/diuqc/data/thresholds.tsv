@@ -4,3 +4,4 @@ cramer_v	all	high	0.3	0.7	0	proposed: association with the condition (Nygaard et
 depth_confounding	all	high	0.5	0.8	0	proposed: rank-biserial correlation of library size
 n_outlier_samples	all	high	0	1	0	proposed: fence of arrayQualityMetrics
 dense_signal	all	high	0	1	0	frozen DIU method: dense-signal warning
+tie_excess	all	high	3	inf	0	proposed: genes tied by the quantifier, amber from 3 x the chance rate and 5 % of genes

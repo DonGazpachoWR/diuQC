@@ -1,7 +1,7 @@
 """
 calibration.py
 
-Calibration module of diuqc: null splits within each condition
+Calibration module of diuQC: null splits within each condition
 (González and Joly 2013). The replicates of one condition are split
 into two halves that differ in nothing, every unit is tested with the
 beta-binomial z test of the rho trend (``units.usage_z``), and the

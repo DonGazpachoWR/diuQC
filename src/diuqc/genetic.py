@@ -1,7 +1,7 @@
 """
 genetic.py
 
-Genetic-effect module of diuqc. A splicing QTL that segregates among
+Genetic-effect module of diuQC. A splicing QTL that segregates among
 the replicates of a condition splits their usage into clusters (one
 per genotype), a source of variance that a single overdispersion per
 unit does not describe. The module counts, within each condition, the
@@ -39,6 +39,21 @@ GAP_SHARE = 0.5
 GAP_SE = 4.0
 
 
+def cluster_size(n_samples: int) -> int:
+    """Smallest number of samples on each side of a split.
+
+    Args:
+        n_samples: Samples of the condition.
+
+    Returns:
+        The size; a condition with fewer than twice as many samples
+        is not tested.
+    """
+    result = max(MIN_CLUSTER, math.ceil(MIN_CLUSTER_SHARE * n_samples))
+
+    return result
+
+
 def bimodal_units(fit: GroupFit) -> tuple[np.ndarray, np.ndarray]:
     """Units of one condition whose usage splits into two clusters.
 
@@ -51,7 +66,7 @@ def bimodal_units(fit: GroupFit) -> tuple[np.ndarray, np.ndarray]:
     """
     units = fit.units
     n = units.y.shape[1]
-    size = max(MIN_CLUSTER, math.ceil(MIN_CLUSTER_SHARE * n))
+    size = cluster_size(n)
     tested = units.t.min(axis=1) >= MIN_DEPTH
     props = np.sort(units.y / units.t, axis=1)
     p_bar = pooled_proportion(units)
@@ -82,7 +97,7 @@ def group_rows(fit: GroupFit, condition: str) -> list[dict]:
     """
     scope = group_scope(condition)
     n = fit.units.y.shape[1]
-    size = max(MIN_CLUSTER, math.ceil(MIN_CLUSTER_SHARE * n))
+    size = cluster_size(n)
     if n < 2 * size:
         row = feature(MODULE, "bimodal_share", scope, None,
                       f"needs at least {2 * size} samples")

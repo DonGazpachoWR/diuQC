@@ -1,7 +1,7 @@
 """
 cli.py
 
-Command line of diuqc.
+Command line of diuQC.
 
 Usage: diuqc SET_DIR OUT_DIR --reads short|long [--contrast A,B]
     [--bootstraps DIR] [--thresholds TSV] [--references TSV]
@@ -46,14 +46,15 @@ def parse_contrast(text: str | None) -> tuple[str, str] | None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    """Argument parser of diuqc.
+    """Argument parser of diuQC.
 
     Returns:
         The parser.
     """
     parser = argparse.ArgumentParser(
-        prog="diuqc", description="Quality control of isoform counts "
-        "before a differential isoform usage analysis.")
+        prog="diuqc", description="diuQC (Differential Isoform Usage "
+        "Quality Control): quality control of isoform counts before a "
+        "differential isoform usage analysis.")
     parser.add_argument("set_dir", type=Path,
                         help="folder with counts.tsv.gz, design.tsv and "
                         "meta.tsv.gz")
@@ -72,15 +73,20 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--references", type=Path, default=None,
                         help="reference_features.tsv(.gz) instead of the "
                         "packaged one")
+    # Developer option, left out of the help: drops the family of a
+    # benchmark dataset from the references when that dataset is the
+    # one analysed, so that it is not compared with itself.
+    parser.add_argument("--exclude-family", default=None,
+                        help=argparse.SUPPRESS)
     parser.add_argument("--version", action="version",
-                        version=f"diuqc {__version__}")
+                        version=f"diuQC {__version__}")
     result = parser
 
     return result
 
 
 def main() -> None:
-    """Run diuqc on one dataset."""
+    """Run diuQC on one dataset."""
     parser = build_parser()
     args = parser.parse_args()
     try:
@@ -88,12 +94,16 @@ def main() -> None:
     except argparse.ArgumentTypeError as error:
         parser.error(str(error))
     dataset = read_dataset(args.set_dir, args.bootstraps)
-    references = load_references(args.references)
+    try:
+        references = load_references(args.references,
+                                     args.exclude_family)
+    except ValueError as error:
+        parser.error(str(error))
     result = run_qc(dataset, args.reads, contrast,
                     load_thresholds(args.thresholds), references)
     write_outputs(result, args.out_dir, args.set_dir.name, references)
     flags = result.features["flag"].value_counts()
-    print(f"diuqc: {flags.get('red', 0)} red, {flags.get('amber', 0)} "
+    print(f"diuQC: {flags.get('red', 0)} red, {flags.get('amber', 0)} "
           f"amber; report in {args.out_dir / 'qc_report.html'}")
 
 

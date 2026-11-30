@@ -39,7 +39,7 @@ MIN_AUC = 0.6
 MIN_FAMILIES = 3
 # Metrics with fixed cuts from the literature, never calibrated.
 FIXED_METRICS = ("replicates_min", "cramer_v", "depth_confounding",
-                 "n_outlier_samples", "dense_signal")
+                 "n_outlier_samples", "dense_signal", "tie_excess")
 # Columns of the table of sets.
 SET_COLUMNS = ("set_id", "family", "reads", "kind", "failed", "holdout")
 

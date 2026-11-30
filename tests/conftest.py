@@ -1,7 +1,7 @@
 """
 conftest.py
 
-Shared fixtures of the tests of diuqc: datasets built in memory from
+Shared fixtures of the tests of diuQC: datasets built in memory from
 the synthetic simulator.
 
 Version: 0.1

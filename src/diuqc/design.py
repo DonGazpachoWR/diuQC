@@ -1,7 +1,7 @@
 """
 design.py
 
-Design module of diuqc: replicates per condition, association of every
+Design module of diuQC: replicates per condition, association of every
 covariate with the condition and confounding of the library size with
 the condition. With fewer than three replicates no DIU method controls
 the FDR (Soneson and Delorenzi 2013), and below seven DESeq2 does not

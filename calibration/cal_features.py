@@ -1,7 +1,7 @@
 """
 cal_features.py
 
-Metrics of diuqc on the reference sets of the calibration, one SLURM
+Metrics of diuQC on the reference sets of the calibration, one SLURM
 array task per chunk of the manifest. A set whose output exists is
 skipped, so the array can be relaunched after a failure.
 

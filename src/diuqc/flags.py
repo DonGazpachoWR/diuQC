@@ -67,19 +67,23 @@ def load_thresholds(path: Path | None = None) -> pd.DataFrame:
     return result
 
 
-def load_references(path: Path | None = None) -> pd.DataFrame:
+def load_references(path: Path | None = None,
+                    exclude_family: str | None = None) -> pd.DataFrame:
     """Values of the metrics in the reference null partitions.
 
     Args:
         path: reference_features.tsv(.gz) to use; the one of the
             package when None.
+        exclude_family: Family of datasets left out of the references,
+            for a dataset that is itself in them (validation only).
 
     Returns:
         The table, with ``scope`` reduced to its kind (``group``,
         ``contrast`` or ``dataset``).
 
     Raises:
-        ValueError: If columns are missing.
+        ValueError: If columns are missing or the family to exclude is
+            not in the references.
     """
     source = (path if path is not None else resources.files("diuqc")
               / "data" / "reference_features.tsv.gz")
@@ -87,6 +91,12 @@ def load_references(path: Path | None = None) -> pd.DataFrame:
     missing = set(REFERENCE_COLUMNS) - set(table.columns)
     if missing:
         raise ValueError(f"reference_features misses {sorted(missing)}")
+    if exclude_family is not None:
+        if exclude_family not in set(table["family"]):
+            raise ValueError(f"family {exclude_family!r} is not in the "
+                             f"references; families: "
+                             f"{sorted(set(table['family']))}")
+        table = table[table["family"] != exclude_family]
     result = table.assign(scope=table["scope"].map(scope_kind))
 
     return result
@@ -208,12 +218,6 @@ def add_flags(rows: list[dict], thresholds: pd.DataFrame, reads: str,
                              np.empty(0))
             if len(pool) >= MIN_REFERENCES:
                 row["ref_percentile"] = percentile(row["value"], pool)
-                row["reason"] += (f" (no reference cut; percentile "
-                                  f"{row['ref_percentile']:.0f} of "
-                                  f"{len(pool)} null partitions, "
-                                  f"{reads} reads)")
-            else:
-                row["reason"] += " (no reference cut)"
         else:
             row.update(direction=cut["direction"], green_cut=cut["green"],
                        amber_cut=cut["amber"],

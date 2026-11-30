@@ -95,3 +95,10 @@ def test_more_than_two_conditions_without_contrast() -> None:
     dense = rows[rows["metric"] == "dense_signal"].iloc[0]
     assert dense["flag"] == "grey"
     assert np.isnan(dense["value"])
+
+
+def test_tie_excess_is_amber_only_with_many_ties(clean, messy) -> None:
+    clean_row = clean.features.query("metric == 'tie_excess'").iloc[0]
+    messy_row = messy.features.query("metric == 'tie_excess'").iloc[0]
+    assert clean_row["flag"] == "green"
+    assert messy_row["flag"] == "amber"

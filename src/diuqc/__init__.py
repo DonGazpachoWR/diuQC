@@ -1,8 +1,9 @@
 """
 __init__.py
 
-diuqc: quality control of isoform count data before differential
-isoform usage (DIU) analysis, for short and long reads.
+diuQC (Differential Isoform Usage Quality Control): quality control of
+isoform count data before differential isoform usage (DIU) analysis,
+for short and long reads.
 
 Version: 0.1
 Author: Adrian Berenguer-Agustí (I2SysBio-CSIC)

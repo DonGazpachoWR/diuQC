@@ -1,7 +1,7 @@
 """
 depth.py
 
-Depth module of diuqc: depth of the binary units per condition, the
+Depth module of diuQC: depth of the binary units per condition, the
 testable universe under the standard filters, whether the variance of
 the usage is limited by depth or by replicates, saturation under
 subsampling, per-sample library summaries and, for long reads, the

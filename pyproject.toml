@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "diuqc"
+name = "diuQC"
 version = "0.1.0"
-description = "Quality control of isoform count data before differential isoform usage (DIU) analysis, for short and long reads"
+description = "diuQC (Differential Isoform Usage Quality Control): quality control of isoform count data before DIU analysis, for short and long reads"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Adrian Berenguer-Agustí (I2SysBio-CSIC)" }]
@@ -27,7 +27,7 @@ diuqc = "diuqc.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-diuqc = ["data/*.tsv", "data/*.tsv.gz"]
+diuqc = ["data/*.tsv", "data/*.tsv.gz", "data/*.svg"]
 
 [tool.ruff]
 line-length = 79
