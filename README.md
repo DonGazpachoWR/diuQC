@@ -1,7 +1,7 @@
 # diuQC website (gh-pages)
 
-Source of https://dongazpachowr.github.io/diuqc/, the website of
-[diuQC](https://github.com/DonGazpachoWR/diuqc).
+Source of https://dongazpachowr.github.io/diuQC/, the website of
+[diuQC](https://github.com/DonGazpachoWR/diuQC).
 
 - `index.html`, `assets/style.css`, `assets/app.js`: the page, written by
   hand.
