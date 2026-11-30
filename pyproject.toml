@@ -27,7 +27,7 @@ diuqc = "diuqc.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-diuqc = ["data/*.tsv"]
+diuqc = ["data/*.tsv", "data/*.tsv.gz"]
 
 [tool.ruff]
 line-length = 79

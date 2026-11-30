@@ -14,9 +14,10 @@ have been shown to behave.
 
 **Status: prototype (0.1).** Version 0.1 only diagnoses the data. It
 does not recommend methods yet; that comes in a later version, calibrated
-on a benchmark of DIU methods. The cuts of most flags are still empty
-(the metrics are reported as `info`) until they are calibrated on the
-reference datasets.
+on a benchmark of DIU methods. Only the metrics with cuts from the
+literature are coloured; the others are reported as `info` with their
+percentile among 810 null partitions of real and simulated datasets
+(see [Cuts](#cuts) for why there are no calibrated cuts).
 
 ## Principle
 
@@ -67,15 +68,20 @@ conditions; without it the metrics that compare conditions are grey.
   `metric`, `scope` (`dataset`, `contrast`, `group:<c>` or
   `group:<c>/without:<samples>`), `value`, `direction` (`high` when large
   values are worse, `low` when small ones are), `green_cut`, `amber_cut`,
-  `flag` and `reason`;
+  `flag`, `reason` and `ref_percentile` (for the metrics without cuts:
+  percentile among the reference null partitions of the same technology
+  and kind of scope);
 - `qc_samples.tsv`: one row per sample (library size, zeros, share of the
   largest gene, residual variance, RLE quantiles, fence, outlier);
 - `qc_report.md` with its figures in `qc_plots/` (static);
 - `qc_report.html`: the same report with interactive figures (plotly,
-  embedded, so it opens without a connection; about 5 MB).
+  embedded, so it opens without a connection; 5 to 20 MB, growing with
+  the number of isoforms).
 
 Flags: `green`, `amber` and `red` for metrics with cuts; `info` for
-metrics without cuts and for the signature of the quantifier
+metrics without cuts (with their reference percentile; figure 2 shows
+those outside the central 90 % of the references) and for the signature
+of the quantifier
 (fractional counts, ISM and mono-exonic isoforms); `grey` for metrics
 that could not be computed, with the reason. When a sample is an outlier,
 the variance, structure and outlier metrics of its condition are
@@ -105,13 +111,41 @@ the beta-binomial variance of the rho trend.
 ## Cuts
 
 `src/diuqc/data/thresholds.tsv` holds the cuts per metric and technology
-(`reads` = `short`, `long` or `all`). The calibrated cuts are the
-largest value among the simulated datasets where DIU methods kept the
-FDR (green) and among the real ones (amber); a technology with fewer
-than three references uses shared cuts. The real null datasets on which
-the methods failed are never used to set the cuts: they are the test of
-the flags. `reference_features.tsv` keeps the values of the reference
-datasets for the report.
+(`reads` = `short`, `long` or `all`). In version 0.1 they all come from
+the literature: replicates per condition (Soneson and Delorenzi 2013),
+association of a covariate with the condition (Nygaard et al. 2016),
+library size confounded with the condition, outlier samples and dense
+signal. A covariate with one level per sample (a donor or sample
+identifier) is not evaluable and comes out grey.
+
+The other metrics were meant to get cuts calibrated on the benchmark,
+and the attempt is kept in `calibration/` because its result is
+negative. Every null partition of 9 families of datasets (Nagura,
+Jetzinger, GTEx lung and muscle, three simulations calibrated on GTEx,
+liver and placenta, plus DLPFC and mbrain held out) was labelled as
+failed when limma or edgeR with `filterByExpr` made at least one call
+(810 partitions with at least three replicates per group), and the
+failure rate was fitted against every metric by isotonic regression,
+validated leaving one family out. No metric separates the partitions
+that fail from those that pass: within a family both have the same
+values (AUC between 0.4 and 0.6, with a direction that changes between
+families), because the metrics describe the dataset while whether a
+random split produces calls depends on which samples fall on each side.
+Between families the signal follows power rather than data quality
+(GTEx, deep and with a median of eight replicates per group, fails in every
+partition), and the only metrics consistent within families, the
+empirical null of the contrast (`pi0_min`, `sigma_max`), reverse their
+direction between them. Requiring 5 or 10 calls instead of one only
+concentrates the failures in GTEx. The resulting cuts flagged every
+partition as red (sensitivity 1, specificity 0), so they are not
+shipped.
+
+`reference_features.tsv.gz` keeps the value of every metric in those
+810 partitions (with their family, technology and whether the methods
+kept the FDR), and gives the percentiles of the `info` metrics and the
+grey points of figure 2. It is rebuilt with `calibration/cal_cuts.py`
+from the output of `calibration/cal_features.py` on the manifest of
+`calibration/build_manifest.py`.
 
 ## Author
 

@@ -4,13 +4,17 @@ cal_cuts.py
 Cuts of the flags from the metrics of the reference sets: fits the
 cuts (``diuqc.cuts.calibrate``), scores every set leave one family out
 and the held-out families with the final cuts (``evaluate``), and
-writes the tables that go into the package.
+writes the reference panel of the package. In v0.1 the calibrated
+cuts do not go into the package: no metric predicted the failing null
+partitions (README), so only ``reference_features.tsv.gz`` is copied
+to ``src/diuqc/data``.
 
 Usage: python cal_cuts.py MANIFEST FEATURES_DIR OUT_DIR
 
-Outputs in OUT_DIR: ``thresholds.tsv`` (fixed cuts of the package plus
-the calibrated ones), ``reference_features.tsv``, ``evaluation.tsv``
-(one row per set) and ``summary.tsv`` (sensitivity and specificity).
+Outputs in OUT_DIR: ``thresholds.tsv`` (fixed cuts of the package
+plus the calibrated ones), ``reference_features.tsv.gz``,
+``evaluation.tsv`` (one row per set) and ``summary.tsv`` (sensitivity
+and specificity).
 
 Version: 0.1
 Author: Adrian Berenguer-Agustí (I2SysBio-CSIC)
@@ -51,30 +55,28 @@ def read_features(features_dir: Path, set_ids: pd.Series
     return result
 
 
-def reference_table(features: pd.DataFrame, sets: pd.DataFrame,
-                    thresholds: pd.DataFrame) -> pd.DataFrame:
-    """Values of the calibrated metrics in the fitting sets.
+def reference_table(features: pd.DataFrame, sets: pd.DataFrame
+                    ) -> pd.DataFrame:
+    """Values of every metric in every reference set.
 
     Args:
         features: Rows of all the sets.
         sets: Manifest.
-        thresholds: Calibrated cuts.
 
     Returns:
-        Rows of reference_features.tsv (worst value of every metric).
+        Rows of reference_features.tsv.gz: one per set, metric and
+        scope, without the scopes that leave an outlier sample out.
     """
-    table = cuts.labelled(cuts.collapse(features), sets)
-    table = table[table["metric"].isin(thresholds["metric"])
-                  & ~table["holdout"].astype(bool)]
-    direction = table["metric"].map(
-        thresholds.drop_duplicates("metric").set_index("metric")[
-            "direction"])
-    value = table["high"].where(direction == "high", table["low"])
+    rows = features[~features["scope"].str.contains("without")]
+    rows = rows.dropna(subset=["value"]).merge(
+        sets[["set_id", "family", "reads", "kind", "failed"]],
+        on="set_id")
     result = pd.DataFrame({
-        "dataset": table["set_id"], "family": table["family"],
-        "reads": table["reads"], "kind": table["kind"],
-        "fdp_controlled": ~table["failed"].astype(bool),
-        "metric": table["metric"], "value": value})
+        "dataset": rows["set_id"], "family": rows["family"],
+        "reads": rows["reads"], "kind": rows["kind"],
+        "fdp_controlled": ~rows["failed"].astype(bool),
+        "metric": rows["metric"], "scope": rows["scope"],
+        "value": rows["value"]})
 
     return result
 
@@ -94,8 +96,9 @@ def main() -> None:
     fixed = fixed[fixed["metric"].isin(cuts.FIXED_METRICS)]
     pd.concat([fixed, calibrated]).to_csv(
         args.out_dir / "thresholds.tsv", sep="\t", index=False)
-    reference_table(features, sets, calibrated).to_csv(
-        args.out_dir / "reference_features.tsv", sep="\t", index=False)
+    reference_table(features, sets).to_csv(
+        args.out_dir / "reference_features.tsv.gz", sep="\t",
+        index=False)
     evaluation = cuts.evaluate(features, sets)
     evaluation.to_csv(args.out_dir / "evaluation.tsv", sep="\t",
                       index=False)

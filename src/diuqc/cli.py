@@ -15,10 +15,10 @@ import argparse
 from pathlib import Path
 
 from diuqc import __version__
-from diuqc.flags import load_thresholds
+from diuqc.flags import load_references, load_thresholds
 from diuqc.io import read_dataset
 from diuqc.pipeline import run_qc
-from diuqc.report import load_references, write_outputs
+from diuqc.report import write_outputs
 
 
 def parse_contrast(text: str | None) -> tuple[str, str] | None:
@@ -70,7 +70,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--thresholds", type=Path, default=None,
                         help="thresholds.tsv instead of the packaged one")
     parser.add_argument("--references", type=Path, default=None,
-                        help="reference_features.tsv instead of the "
+                        help="reference_features.tsv(.gz) instead of the "
                         "packaged one")
     parser.add_argument("--version", action="version",
                         version=f"diuqc {__version__}")
@@ -88,10 +88,10 @@ def main() -> None:
     except argparse.ArgumentTypeError as error:
         parser.error(str(error))
     dataset = read_dataset(args.set_dir, args.bootstraps)
+    references = load_references(args.references)
     result = run_qc(dataset, args.reads, contrast,
-                    load_thresholds(args.thresholds))
-    write_outputs(result, args.out_dir, args.set_dir.name,
-                  load_references(args.references))
+                    load_thresholds(args.thresholds), references)
+    write_outputs(result, args.out_dir, args.set_dir.name, references)
     flags = result.features["flag"].value_counts()
     print(f"diuqc: {flags.get('red', 0)} red, {flags.get('amber', 0)} "
           f"amber; report in {args.out_dir / 'qc_report.html'}")

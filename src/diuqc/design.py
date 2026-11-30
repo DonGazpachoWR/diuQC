@@ -84,9 +84,16 @@ def covariate_association(design: pd.DataFrame, covariate: str) -> dict:
     condition = design.loc[present, "condition"]
     is_numeric = (numeric.notna().all()
                   and numeric.nunique() >= NUMERIC_MIN_LEVELS)
+    # A category with one level per sample names the samples (e.g. the
+    # donor of every sample) and is always fully associated.
+    is_identifier = (not is_numeric
+                     and column[present].nunique() == int(present.sum()))
     if is_numeric:
         value = correlation_ratio(numeric, condition)
         how = "correlation ratio (numeric covariate)"
+    elif is_identifier:
+        value = np.nan
+        how = "not evaluable (one level per sample): association"
     else:
         value = cramer_v(column[present], condition)
         how = "Cramér's V"

@@ -14,14 +14,13 @@ Date: 2026-11-30
 """
 
 import html
-from importlib import resources
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
 from diuqc import __version__
-from diuqc.flags import FLAG_ORDER
+from diuqc.flags import FLAG_ORDER, load_references
 from diuqc.io import write_text
 from diuqc.pipeline import QcResult
 from diuqc.plots import FLAG_COLOURS, all_figures
@@ -33,8 +32,9 @@ SECTIONS = (
      "Flag of every metric in every scope. Red and amber flags are "
      "listed first; there is no global verdict."),
     ("Where the dataset lies", None, "references",
-     "Value of every flagged metric (diamond) against the reference "
-     "datasets (grey points) and the bands of the cuts."),
+     "Value of the metrics with cuts and of those outside the central "
+     "90 % of the reference null partitions (diamond) against those "
+     "partitions (grey points), with the bands of the cuts."),
     ("Design", "design", None,
      "Replicates, covariates associated with the condition and library "
      "size confounded with it."),
@@ -65,22 +65,6 @@ SECTIONS = (
 TABLE_COLUMNS = ("metric", "scope", "value", "flag", "reason")
 # Resolution of the static figures.
 DPI = 150
-
-
-def load_references(path: Path | None = None) -> pd.DataFrame:
-    """Values of the metrics in the reference datasets.
-
-    Args:
-        path: reference_features.tsv to use; the package one when None.
-
-    Returns:
-        The table.
-    """
-    source = (path if path is not None else resources.files("diuqc")
-              / "data" / "reference_features.tsv")
-    result = pd.read_csv(source, sep="\t")
-
-    return result
 
 
 def sorted_rows(features: pd.DataFrame, module: str | None

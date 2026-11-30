@@ -32,7 +32,7 @@ from diuqc import (
     variance,
 )
 from diuqc.features import feature
-from diuqc.flags import add_flags, load_thresholds
+from diuqc.flags import add_flags, load_references, load_thresholds
 from diuqc.io import Dataset
 from diuqc.units import GroupFit, build_units, fit_group
 
@@ -153,7 +153,8 @@ def refit_rows(dataset: Dataset, fits: dict[str, GroupFit],
 
 def run_qc(dataset: Dataset, reads: str,
            contrast: tuple[str, str] | None = None,
-           thresholds: pd.DataFrame | None = None) -> QcResult:
+           thresholds: pd.DataFrame | None = None,
+           references: pd.DataFrame | None = None) -> QcResult:
     """Run every module on one dataset.
 
     Args:
@@ -161,6 +162,8 @@ def run_qc(dataset: Dataset, reads: str,
         reads: ``short`` or ``long``.
         contrast: Conditions given with --contrast, or None.
         thresholds: Cuts of the flags; those of the package when None.
+        references: Reference values for the percentiles; those of
+            the package when None.
 
     Returns:
         The result of the QC.
@@ -201,7 +204,8 @@ def run_qc(dataset: Dataset, reads: str,
     flagged = stats_table.index[stats_table["outlier"]].to_list()
     rows += refit_rows(dataset, fits, flagged)
     cuts = thresholds if thresholds is not None else load_thresholds()
-    result = QcResult(features=add_flags(rows, cuts, reads),
+    refs = references if references is not None else load_references()
+    result = QcResult(features=add_flags(rows, cuts, reads, refs),
                       samples=samples.join(stats_table),
                       fits=fits, pcas=pcas, saturation=curve,
                       null_p=null_p, density_table=table, reads=reads,

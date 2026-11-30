@@ -26,6 +26,7 @@ import pandas as pd  # noqa: E402
 import plotly.graph_objects as go  # noqa: E402
 from plotly.subplots import make_subplots  # noqa: E402
 
+from diuqc.flags import scope_kind  # noqa: E402
 from diuqc.pipeline import QcResult  # noqa: E402
 from diuqc.variance import dispersion_outliers  # noqa: E402
 
@@ -35,6 +36,9 @@ FLAG_COLOURS = {"green": "#4caf50", "amber": "#ffb300", "red": "#e53935",
                 "info": "#b0bec5", "grey": "#eeeeee"}
 # Numeric code of every flag for the heat map.
 FLAG_CODES = {"red": 0, "amber": 1, "green": 2, "info": 3, "grey": 4}
+# Percentile below which (or above 100 minus which) a metric without
+# cuts is shown against the references.
+EXTREME_PERCENTILE = 5.0
 # Colour of the dataset value and of the reference points.
 DATASET_COLOUR = "#1e3a8a"
 REFERENCE_COLOUR = "#6b7280"
@@ -107,9 +111,9 @@ def static_grid(features: pd.DataFrame) -> plt.Figure:
     ax.set_yticks(range(codes.shape[0]), codes.index, fontsize=7)
     handles = [matplotlib.patches.Patch(color=FLAG_COLOURS[f], label=f)
                for f in FLAG_CODES]
-    ax.legend(handles=handles, loc="upper center", ncol=5, fontsize=7,
-              bbox_to_anchor=(0.5, -0.08 * 40 / max(len(codes), 40)),
-              frameon=False)
+    # Above the grid: below it the long scope labels would cover it.
+    ax.legend(handles=handles, loc="lower center", ncol=5, fontsize=7,
+              bbox_to_anchor=(0.5, 1.0), frameon=False)
     fig.tight_layout()
     result = fig
 
@@ -151,26 +155,35 @@ def interactive_grid(features: pd.DataFrame) -> go.Figure:
 
 def reference_data(features: pd.DataFrame, references: pd.DataFrame,
                    reads: str) -> pd.DataFrame:
-    """Flagged metrics with cuts and the reference values of each.
+    """Metrics to place among the references and the values of each.
 
     Args:
         features: Flagged metric rows.
-        references: Rows of reference_features.tsv.
+        references: Output of ``load_references``.
         reads: ``short`` or ``long``.
 
     Returns:
-        One row per dataset scope of a metric with cuts (the worst
-        scope), with ``references`` (array of reference values).
+        One row per metric with cuts (its worst scope) or without cuts
+        and outside the central range of the references (its most
+        extreme scope), with ``references`` (array of the reference
+        values of the same technology and kind of scope).
     """
-    cut = features[features["flag"].isin(["green", "amber", "red"])]
-    cut = cut[~cut["scope"].str.contains("without")]
-    cut = cut.assign(code=cut["flag"].map(FLAG_CODES))
-    worst = cut.sort_values("code").drop_duplicates("metric")
-    same = references[references["reads"].isin([reads, "all"])]
+    rows = features[~features["scope"].str.contains("without")]
+    extreme = (rows["ref_percentile"] - 50.0).abs()
+    shown = (rows["flag"].isin(["green", "amber", "red"])
+             | (extreme >= 50.0 - EXTREME_PERCENTILE))
+    rows = rows[shown].assign(code=rows["flag"].map(FLAG_CODES),
+                              extreme=-extreme)
+    worst = rows.sort_values(["code", "extreme"]).drop_duplicates(
+        "metric")
+    same = references[references["reads"] == reads]
     worst = worst.assign(references=[
-        same.loc[same["metric"] == m, "value"].to_numpy(float)
-        for m in worst["metric"]])
-    result = worst.reset_index(drop=True)
+        same.loc[(same["metric"] == m)
+                 & (same["scope"] == scope_kind(sc)), "value"
+                 ].dropna().to_numpy(float)
+        for m, sc in zip(worst["metric"], worst["scope"], strict=True)])
+    result = worst.drop(columns=["code", "extreme"]).reset_index(
+        drop=True)
 
     return result
 
@@ -202,10 +215,13 @@ def band_edges(row: pd.Series, limits: tuple[float, float]
         limits: Axis limits.
 
     Returns:
-        (start, end, flag) of the green, amber and red bands.
+        (start, end, flag) of the green, amber and red bands; none
+        for a metric without cuts.
     """
     green, amber = row["green_cut"], row["amber_cut"]
-    if row["direction"] == "high":
+    if row["direction"] not in ("high", "low"):
+        bands = []
+    elif row["direction"] == "high":
         bands = [(limits[0], green, "green"), (green, amber, "amber"),
                  (amber, limits[1], "red")]
     else:
@@ -243,7 +259,8 @@ def static_references(data: pd.DataFrame) -> plt.Figure:
                       ha="right", va="center", fontsize=7)
         ax.tick_params(labelsize=7)
     if data.empty:
-        axes[0, 0].text(0.5, 0.5, "No metric has reference cuts yet",
+        axes[0, 0].text(0.5, 0.5, "No metric has cuts or lies outside the\n"
+                        "central 90 % of the reference partitions",
                         ha="center", va="center")
         axes[0, 0].set_axis_off()
     fig.tight_layout()

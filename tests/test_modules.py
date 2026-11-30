@@ -77,6 +77,15 @@ def test_confounded_covariate_has_high_association() -> None:
     assert "Nygaard" in row["reason"]
 
 
+def test_covariate_with_one_level_per_sample_is_not_evaluable() -> None:
+    data = simulate(n_genes=100)
+    frame = data["design"].set_index("sample")
+    frame["donor"] = [f"d{i}" for i in range(len(frame))]
+    row = design.covariate_association(frame, "donor")
+    assert np.isnan(row["value"])
+    assert "one level per sample" in row["reason"]
+
+
 def test_more_than_two_conditions_without_contrast() -> None:
     data = simulate(n_per_group=4, n_genes=200)
     data["design"].loc[[0, 1], "condition"] = "C"

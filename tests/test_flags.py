@@ -12,7 +12,7 @@ import pandas as pd
 import pytest
 
 from diuqc.features import feature
-from diuqc.flags import add_flags, load_thresholds
+from diuqc.flags import add_flags, load_references, load_thresholds
 
 CUTS = pd.DataFrame([
     {"metric": "rho_q90_d0", "reads": "long", "direction": "high",
@@ -79,3 +79,22 @@ def test_signature_metrics_are_always_info() -> None:
 def test_packaged_thresholds_load() -> None:
     table = load_thresholds()
     assert {"replicates_min", "dense_signal"} <= set(table["metric"])
+
+
+def test_uncut_metric_gets_reference_percentile() -> None:
+    refs = pd.DataFrame({"metric": "pc1_excess", "reads": "long",
+                         "scope": "group", "value": range(1, 41)})
+    rows = [feature("m", "pc1_excess", "group:A", 10.5, "why"),
+            feature("m", "pc1_excess", "group:A", 10.5, "why")]
+    table = add_flags(rows, CUTS, "long", refs)
+    assert table.iloc[0]["flag"] == "info"
+    assert table.iloc[0]["ref_percentile"] == pytest.approx(25.0)
+    assert "percentile 25 of 40" in table.iloc[0]["reason"]
+    short = add_flags(rows, CUTS, "short", refs).iloc[0]
+    assert pd.isna(short["ref_percentile"])
+
+
+def test_packaged_references_load() -> None:
+    table = load_references()
+    assert {"long", "short"} <= set(table["reads"])
+    assert set(table["scope"]) <= {"group", "contrast", "dataset"}
