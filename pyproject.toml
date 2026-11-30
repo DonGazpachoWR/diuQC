@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,6 +7,8 @@ name = "diuQC"
 version = "0.1.0"
 description = "diuQC (Differential Isoform Usage Quality Control): quality control of isoform count data before DIU analysis, for short and long reads"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 authors = [{ name = "Adrian Berenguer-Agustí (I2SysBio-CSIC)" }]
 dependencies = [

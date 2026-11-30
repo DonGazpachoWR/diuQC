@@ -195,3 +195,7 @@ from the output of `calibration/cal_features.py` on the manifest of
 ## Author
 
 Adrian Berenguer-Agustí (I2SysBio-CSIC).
+
+## License
+
+MIT (see [LICENSE](LICENSE)).

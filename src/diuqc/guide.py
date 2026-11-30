@@ -1087,7 +1087,11 @@ def chapters() -> tuple[Chapter, ...]:
                             "Expect lower power in human or outbred "
                             "samples; a hidden batch or low depth can "
                             "give the same pattern, so read it with the "
-                            "hidden structure section."),)),
+                            "hidden structure section. If genotypes "
+                            "are available, add them to design.tsv as "
+                            "covariates; a paired design (the same "
+                            "individuals in both conditions) also "
+                            "removes this variation."),)),
         Chapter("quantifier", MODULE_TITLES["quantifier"],
                 "A quantifier (Salmon, kallisto, Bambu, IsoQuant...) "
                 "decides which isoform each read comes from. When two "

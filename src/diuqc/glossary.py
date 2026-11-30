@@ -197,7 +197,11 @@ TOPICS = {
         "two clusters of usage, as a splicing QTL segregating among the "
         "individuals would. A hidden batch or low depth can give the "
         "same pattern, so read it together with the structure section.",
-        ""),
+        "",
+        action_high="Possible genetic structure among the individuals: "
+        "if genotypes are available, add them to design.tsv as "
+        "covariates, or use a paired design (the same individuals in "
+        "both conditions)."),
     "quantifier": Topic(
         "Tied isoforms",
         "Many more genes than chance explains have two isoforms with "
