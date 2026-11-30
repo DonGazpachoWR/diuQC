@@ -1,0 +1,82 @@
+module	metric	scope	value	direction	green_cut	amber_cut	flag	reason	ref_percentile
+design	replicates_min	dataset	5.0	low	7.0	3.0	amber	replicates per condition: A: 5, B: 5	
+design	cramer_v:sex	dataset	0.2	high	0.3	0.7	green	Cramér's V with the condition on 10 samples	
+design	cramer_v:mouse	dataset					grey	not evaluable (one level per sample): association with the condition on 10 samples	
+design	depth_confounding	contrast	0.19999999999999996	high	0.5	0.8	green	rank-biserial |r| of library size, Mann-Whitney p = 0.69	
+depth	universe_mean1	dataset	12119.0				info	units of genes with >= 2 isoforms of mean >= 1	1.3953488372093024
+depth	universe_dm	dataset	1604.0				info	units passing the DRIMSeq filter; isoforms per gene 2: 1332, 3-5: 266, >=6: 6	0.0
+depth	saturation_75	dataset	0.6988778054862843				info	testable units with 75 % of the reads over all the reads (1 = saturated)	0.0
+depth	short_detection_ratio	dataset					grey	needs the column length in meta.tsv.gz	
+depth	depth_q25	group:A	13.8				info	mean gene total of the 14775 units	3.13953488372093
+depth	depth_q50	group:A	27.0				info	mean gene total of the 14775 units	4.127906976744186
+depth	depth_q75	group:A	67.2				info	mean gene total of the 14775 units	15.348837209302326
+depth	depth_limited_share	group:A	0.04182741116751269				info	units with 1 / depth above the rho trend: more reads would help them more than more replicates	19.651162790697676
+depth	depth_q25	group:B	13.2				info	mean gene total of the 12230 units	1.0465116279069768
+depth	depth_q50	group:B	26.0				info	mean gene total of the 12230 units	2.8488372093023258
+depth	depth_q75	group:B	63.0				info	mean gene total of the 12230 units	11.395348837209303
+depth	depth_limited_share	group:B	0.038675388389206866				info	units with 1 / depth above the rho trend: more reads would help them more than more replicates	19.302325581395348
+variance	rho_q50_d0	group:A	0.10180208921282323				info	4962 units, depth 2-17	96.74418604651163
+variance	rho_q90_d0	group:A	0.5010584142197838				info	4962 units, depth 2-17	100.0
+variance	rho_q99_d0	group:A	1.122751443001445				info	4962 units, depth 2-17	99.30232558139535
+variance	rho_tail_d0	group:A	11.028766223591612				info	q99 / q50 of rho: spread of the variance between units	16.976744186046513
+variance	rho_q50_d1	group:A	0.05776889420874876				info	4897 units, depth 18-47	100.0
+variance	rho_q90_d1	group:A	0.40417357083678535				info	4897 units, depth 18-47	100.0
+variance	rho_q99_d1	group:A	0.8729814834418534				info	4897 units, depth 18-47	100.0
+variance	rho_tail_d1	group:A	15.111618378695667				info	q99 / q50 of rho: spread of the variance between units	39.06976744186046
+variance	rho_q50_d2	group:A	0.007283906431960607				info	4916 units, depth 47-13613	65.69767441860465
+variance	rho_q90_d2	group:A	0.15192393052755804				info	4916 units, depth 47-13613	100.0
+variance	rho_q99_d2	group:A	0.6407293015182266				info	4916 units, depth 47-13613	98.72093023255815
+variance	rho_tail_d2	group:A	87.965064832081				info	q99 / q50 of rho: spread of the variance between units	88.72093023255815
+variance	rho_q90_k2	group:A	0.4845049130763417				info	5944 units	97.09302325581395
+variance	rho_q90_k3to5	group:A	0.30757798213738924				info	7573 units	99.65116279069767
+variance	rho_q90_k6plus	group:A	0.16421756334213625				info	1258 units	100.0
+variance	rho_q90_dominant	group:A	0.3123572104723812				info	5010 units	100.0
+variance	rho_q90_balanced	group:A	0.41239930151843274				info	9765 units	100.0
+variance	disp_outlier_share	group:A	0.03343485617597293				info	494 units off the rho trend (Holm 0.1)	78.95348837209302
+variance	rho_q50_d0	group:B	0.10649334785770989				info	4128 units, depth 2-16	98.25581395348837
+variance	rho_q90_d0	group:B	0.5421996124031008				info	4128 units, depth 2-16	100.0
+variance	rho_q99_d0	group:B	1.0943627450980395				info	4128 units, depth 2-16	99.30232558139535
+variance	rho_tail_d0	group:B	10.27634840215806				info	q99 / q50 of rho: spread of the variance between units	14.534883720930232
+variance	rho_q50_d1	group:B	0.05904384731150743				info	4032 units, depth 17-44	100.0
+variance	rho_q90_d1	group:B	0.42350563032338256				info	4032 units, depth 17-44	100.0
+variance	rho_q99_d1	group:B	0.8803345816239286				info	4032 units, depth 17-44	100.0
+variance	rho_tail_d1	group:B	14.909844491999333				info	q99 / q50 of rho: spread of the variance between units	38.02325581395349
+variance	rho_q50_d2	group:B	0.008601301836488518				info	4070 units, depth 44-9089	69.30232558139535
+variance	rho_q90_d2	group:B	0.1873090044984199				info	4070 units, depth 44-9089	100.0
+variance	rho_q99_d2	group:B	0.6640899703590912				info	4070 units, depth 44-9089	99.53488372093024
+variance	rho_tail_d2	group:B	77.20807651951975				info	q99 / q50 of rho: spread of the variance between units	86.04651162790698
+variance	rho_q90_k2	group:B	0.5108389458208575				info	4958 units	97.79069767441861
+variance	rho_q90_k3to5	group:B	0.3325149856218872				info	6224 units	100.0
+variance	rho_q90_k6plus	group:B	0.15037364135031114				info	1048 units	100.0
+variance	rho_q90_dominant	group:B	0.34459932487761835				info	4143 units	100.0
+variance	rho_q90_balanced	group:B	0.43107899094722035				info	8087 units	100.0
+variance	disp_outlier_share	group:B	0.03973834832379395				info	486 units off the rho trend (Holm 0.1)	85.34883720930233
+variance	rho_ratio	contrast	1.032355124998851				info	q90 of rho A: 0.392, B: 0.405; unequal variance between conditions inflates the FDR (Soneson and Delorenzi 2013)	23.023255813953487
+variance	infrv_q50	dataset					grey	needs bootstrap or Gibbs replicates	
+variance	rta_q50	dataset					grey	needs bootstrap or Gibbs replicates	
+structure	pc1_excess	group:A	1.0256743169357196				info	first component carries 26.1% of the residual variance (1 = as after permuting)	19.302325581395348
+structure	n_pcs	group:A	2.0				info	components above the 95% quantile of 20 permutations	75.0
+structure	cov_excess_r2:sex	group:A	-0.007616485466002604				info	median R^2 0.167 against 0.174 with permuted labels	
+structure	cov_excess_r2:mouse	group:A					grey	every sample has its own level	
+outliers	loo_top	group:A	0.5435575423386182				info	mean share of the most extreme sample in the top decile of rho (1 / n = 0.20)	31.627906976744185
+outliers	outlier_share	group:A	0.5148561759729272				info	units where one sample carries more than 50% of the squared residuals	33.372093023255815
+genetic	bimodal_share	group:A	0.04839285714285714				info	271 of 5600 units with depth >= 20 split the samples into two clusters	74.05797101449275
+calibration	null_excess	group:A	2.015451290748069				info	10 null splits of 5 replicates; Breheny binomial test p < 0.05 in 10 (median p = 3.2e-49)	95.94202898550725
+structure	pc1_excess	group:B	1.1838045251821594				info	first component carries 30.2% of the residual variance (1 = as after permuting)	48.604651162790695
+structure	n_pcs	group:B	1.0				info	components above the 95% quantile of 20 permutations	36.33720930232558
+structure	cov_excess_r2:sex	group:B	-0.014256999203686893				info	median R^2 0.153 against 0.167 with permuted labels	
+structure	cov_excess_r2:mouse	group:B					grey	every sample has its own level	
+outliers	loo_top	group:B	0.5774688408530532				info	mean share of the most extreme sample in the top decile of rho (1 / n = 0.20)	55.93023255813954
+outliers	outlier_share	group:B	0.5210956663941129				info	units where one sample carries more than 50% of the squared residuals	33.48837209302326
+genetic	bimodal_share	group:B	0.054474708171206226				info	168 of 3084 units with depth >= 20 split the samples into two clusters	76.08695652173913
+calibration	null_excess	group:B	2.1566674213266923				info	10 null splits of 5 replicates; Breheny binomial test p < 0.05 in 10 (median p = 8.2e-44)	96.81159420289855
+outliers	n_outlier_samples	dataset	0.0	high	0.0	1.0	green	residual variance above Q3 + 1.5 IQR = 3.09: none	
+outliers	outlier_depth_corr	dataset	-0.7818181818181817				info	Spearman correlation of the residual variance with the library size	17.674418604651162
+quantifier	tie_genes	dataset	0.29819694868238555				info	genes with two isoforms tied (>= 2) in >= 3 samples; 1.75% expected from pairs of different genes	97.90697674418605
+quantifier	tie_excess	dataset	17.037014195447593	high	3.0	inf	amber	29.8% of genes tied, 17.0 x the chance rate (1.75%); amber from 5.3% of genes tied	
+quantifier	fractional_share	dataset	0.0				info	non-zero counts that are not integers	
+quantifier	ism_share	dataset					grey	needs the column structural_category in meta.tsv.gz	
+quantifier	mono_share	dataset					grey	needs the column exons in meta.tsv.gz	
+density	sigma_max	contrast	0.9791689062278857				info	largest sigma* of the empirical null; 2 depth strata of 4326 genes	7.906976744186046
+density	pi0_min	contrast	0.960702727693019				info	smallest Storey null fraction; 2 depth strata of 4326 genes	81.62790697674419
+density	dense_signal	contrast	0.0	high	0.0	1.0	green	1 when a stratum has sigma* > 1.5 and pi0 < 0.7: an empirical null would hide real changes	

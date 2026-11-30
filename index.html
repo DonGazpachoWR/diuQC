@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>diuQC · Differential Isoform Usage Quality Control</title>
+<meta name="description" content="diuQC checks isoform count data before a differential isoform usage (DIU) analysis: depth, variance, hidden structure, outliers, genetic effects, quantifier artefacts and calibration, for short and long reads. One offline HTML report with a reading guide.">
+<meta property="og:title" content="diuQC · quality control before differential isoform usage">
+<meta property="og:description" content="Know your isoform counts before you test them. Nine checks, 810 reference null partitions, one offline HTML report.">
+<meta property="og:image" content="https://dongazpachowr.github.io/diuqc/assets/img/shots/mbrain.webp">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<script>
+  // Apply the remembered theme before the page paints.
+  try {
+    const saved = localStorage.getItem("diuqc-theme");
+    if (saved) document.documentElement.dataset.theme = saved;
+  } catch (error) { /* storage may be blocked */ }
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.svg" alt="">diuQC</a>
+    <nav class="nav-links" id="nav-links" aria-label="Sections">
+      <a href="#why">Why</a>
+      <a href="#modules">Checks</a>
+      <a href="#examples">Examples</a>
+      <a href="#reference">Reference panel</a>
+      <a href="#start">Quick start</a>
+      <a href="#limits">Limits</a>
+    </nav>
+    <div class="nav-tools">
+      <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch light or dark theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <a class="icon-btn" href="https://github.com/DonGazpachoWR/diuqc" aria-label="diuQC on GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+        <span class="gh-label">GitHub</span>
+      </a>
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open the menu" aria-expanded="false" aria-controls="nav-links">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="eyebrow">Quality control for differential isoform usage</span>
+      <h1>Know your isoform counts <em>before</em> you test them.</h1>
+      <p class="lede">DIU methods assume enough depth, well-behaved
+        replicates, no hidden batch and counts the quantifier did not
+        distort. When a dataset breaks one of these assumptions, false
+        discoveries rise without any visible sign. diuQC measures each
+        assumption on the count matrix and writes one report that says,
+        in plain words, what it sees, why it matters and what to do.</p>
+      <div class="cta">
+        <a class="btn btn-primary" id="hero-report" href="reports/mbrain/qc_report.html">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3h7v7M10 14 21 3M21 14v7H3V3h7"/></svg>
+          Open an example report</a>
+        <a class="btn btn-ghost" href="#start">Quick start</a>
+      </div>
+      <div class="facts" id="facts">
+        <div class="fact"><b>9</b><span>checks</span></div>
+        <div class="fact"><b>810</b><span>reference null partitions</span></div>
+        <div class="fact"><b>2</b><span>short and long reads</span></div>
+        <div class="fact"><b>1</b><span>offline HTML report</span></div>
+      </div>
+    </div>
+    <div class="board" aria-live="polite">
+      <div class="board-head">
+        <div class="board-title" id="board-title">mbrain_cerebellum_null_n5_r5
+          <small id="board-sub">Long reads · 5 vs 5</small></div>
+        <div class="seg" role="group" aria-label="Example dataset" id="board-seg"></div>
+      </div>
+      <div class="tiles" id="tiles"></div>
+      <div class="board-foot">
+        <span id="board-note">The first screen of a real diuQC report.</span>
+        <a id="board-link" href="reports/mbrain/qc_report.html">Full report →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Why</span>
+      <h2>A DIU test cannot tell you that your data broke its assumptions.</h2>
+      <p class="lede">The number of calls looks the same whether the
+        variance is well modelled or not. diuQC runs before the test,
+        never looks at its result, and compares your dataset with how
+        real null data behave.</p>
+    </div>
+    <div class="three">
+      <div class="card reveal"><div class="num">1</div>
+        <h3>Measure the assumptions</h3>
+        <p>Depth and saturation, overdispersion of the usage, hidden
+          structure within each condition, outlier samples, clusters of
+          replicates that suggest a splicing QTL, ties left by the
+          quantifier and the calibration of a simple test on null
+          splits.</p></div>
+      <div class="card reveal"><div class="num">2</div>
+        <h3>Compare with real null data</h3>
+        <p>Every metric gets its percentile among 810 null partitions of
+          real and simulated datasets of the same technology. A handful
+          of checks have fixed cuts from the literature: replicates,
+          covariates tied to the condition, outlier samples, dense signal
+          and quantifier ties.</p></div>
+      <div class="card reveal"><div class="num">3</div>
+        <h3>Explain it in plain words</h3>
+        <p>Each finding says what is seen, with the numbers, why it
+          matters for a DIU analysis and what to do with the data. A
+          reading guide inside the report shows how every figure looks
+          when the data behave and when they do not.</p></div>
+    </div>
+    <div class="flow reveal" aria-hidden="true">
+      <svg viewBox="0 0 1100 200" role="img">
+        <g>
+          <rect class="box" x="0" y="12" width="230" height="52" rx="10"/>
+          <text class="t1" x="16" y="36">counts.tsv.gz</text>
+          <text class="t2" x="16" y="54">transcripts × samples</text>
+          <rect class="box" x="0" y="74" width="230" height="52" rx="10"/>
+          <text class="t1" x="16" y="98">design.tsv</text>
+          <text class="t2" x="16" y="116">condition + covariates</text>
+          <rect class="box" x="0" y="136" width="230" height="52" rx="10"/>
+          <text class="t1" x="16" y="160">meta.tsv.gz</text>
+          <text class="t2" x="16" y="178">transcript → gene</text>
+        </g>
+        <path class="wire" d="M230 38 C 300 38, 320 100, 390 100"/>
+        <path class="wire" d="M230 100 L 390 100"/>
+        <path class="wire" d="M230 162 C 300 162, 320 100, 390 100"/>
+        <rect class="box-core" x="390" y="52" width="300" height="96" rx="14"/>
+        <text class="tc" x="412" y="88">diuqc SET OUT --reads long</text>
+        <text class="tc2" x="412" y="112">9 checks · percentiles among</text>
+        <text class="tc2" x="412" y="130">the reference null partitions</text>
+        <path class="wire" d="M690 100 C 760 100, 780 38, 850 38"/>
+        <path class="wire" d="M690 100 L 850 100"/>
+        <path class="wire" d="M690 100 C 760 100, 780 162, 850 162"/>
+        <g>
+          <rect class="box" x="850" y="12" width="250" height="52" rx="10"/>
+          <text class="t1" x="866" y="36">qc_report.html</text>
+          <text class="t2" x="866" y="54">tiles, findings, figures, guide</text>
+          <rect class="box" x="850" y="74" width="250" height="52" rx="10"/>
+          <text class="t1" x="866" y="98">qc_features.tsv</text>
+          <text class="t2" x="866" y="116">every metric, flag, percentile</text>
+          <rect class="box" x="850" y="136" width="250" height="52" rx="10"/>
+          <text class="t1" x="866" y="160">qc_report.md + qc_plots/</text>
+          <text class="t2" x="866" y="178">the same report, static</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="modules" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">The checks</span>
+      <h2>Nine checks, each with a good and a bad example.</h2>
+      <p class="lede">These are the simulated examples of the reading
+        guide that ships with every report. Switch between the expected
+        picture and the warning sign to see what each figure of the
+        report is looking for.</p>
+    </div>
+    <div class="explorer reveal">
+      <div class="mod-list" role="tablist" aria-label="Checks" id="mod-list"></div>
+      <div class="mod-panel" id="mod-panel" role="tabpanel"></div>
+    </div>
+  </div>
+</section>
+
+<section id="examples">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Example reports</span>
+      <h2>Two real null datasets, two different stories.</h2>
+      <p class="lede">Both are random 5 vs 5 splits of samples from one
+        group, so a DIU method should find nothing. diuQC still has
+        something to say about each. The reports below are the real
+        output, interactive and self-contained; the inputs can be
+        downloaded to run diuQC yourself.</p>
+    </div>
+    <div class="examples" id="example-cards"></div>
+  </div>
+</section>
+
+<section id="reference" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Reference panel</span>
+      <h2>Where does a dataset sit among real null data?</h2>
+      <p class="lede">Most metrics have no universal cut, so diuQC places
+        them among the reference null partitions of the same technology.
+        Each dot is one partition (one dot per condition for metrics
+        measured within a condition); the shaded band holds the central
+        90 %.</p>
+    </div>
+    <div class="ref-controls reveal">
+      <label class="sr-only" for="metric-select">Metric</label>
+      <select class="select" id="metric-select"></select>
+      <div class="seg" role="group" aria-label="Technology" id="reads-seg">
+        <button type="button" data-reads="long" aria-pressed="true">Long reads</button>
+        <button type="button" data-reads="short" aria-pressed="false">Short reads</button>
+      </div>
+      <label class="check"><input type="checkbox" id="exclude" checked>
+        Leave each example's own family out</label>
+    </div>
+    <div class="ref-grid reveal">
+      <div class="card chart-card">
+        <div class="chart-title" id="chart-title"></div>
+        <div class="chart-sub" id="chart-sub"></div>
+        <svg id="strip" role="img" aria-labelledby="chart-title chart-sub"></svg>
+        <div class="legend" id="strip-legend"></div>
+      </div>
+      <div class="readout" id="readout"></div>
+    </div>
+    <div class="lesson reveal" id="lesson">
+      <b>Why leave the family out?</b> The panel holds 120 null partitions
+      of the mouse brain dataset itself. Compared with them, mouse
+      cerebellum looks typical in quantifier ties, calibration, variance
+      and depth; without them it lies beyond the 95th percentile in all
+      four. A user's dataset is never in the panel, so the example
+      reports are built without their own family. Untick the box to
+      see the difference.
+    </div>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Quick start</span>
+      <h2>Three files in, one report out.</h2>
+      <p class="lede">diuQC is a Python package (3.11 or later) that
+        needs only numpy, pandas, scipy, matplotlib and plotly. A run on
+        half a million transcripts takes a few seconds and less than
+        1 GB of memory.</p>
+    </div>
+    <div class="qs">
+      <div class="card step reveal">
+        <h3><span class="num">1</span>Install</h3>
+        <pre class="code"><button class="copy" type="button">Copy</button><code>git clone https://github.com/DonGazpachoWR/diuqc.git
+cd diuqc
+pip install -e .</code></pre>
+        <h3 style="margin-top:24px"><span class="num">2</span>Prepare the input folder</h3>
+        <div class="files seg" role="group" aria-label="Input file" id="file-seg">
+          <button type="button" data-file="counts" aria-pressed="true">counts.tsv.gz</button>
+          <button type="button" data-file="design" aria-pressed="false">design.tsv</button>
+          <button type="button" data-file="meta" aria-pressed="false">meta.tsv.gz</button>
+        </div>
+        <div class="tbl-wrap"><table class="mini" id="file-table"></table></div>
+        <p class="file-note" id="file-note"></p>
+      </div>
+      <div class="card step reveal">
+        <h3><span class="num">3</span>Run</h3>
+        <pre class="code"><button class="copy" type="button">Copy</button><code><span class="c"># try it on an example input</span>
+curl -LO https://dongazpachowr.github.io/diuqc/examples/mbrain_cerebellum_null_n5_r5.tar.gz
+tar xzf mbrain_cerebellum_null_n5_r5.tar.gz
+
+<span class="k">diuqc</span> mbrain_cerebellum_null_n5_r5 qc_out --reads long</code></pre>
+        <p class="file-note">Options: <code>--contrast A,B</code> with more
+          than two conditions, <code>--bootstraps DIR</code> for Salmon,
+          kallisto or oarfish replicates.</p>
+        <h3 style="margin-top:24px"><span class="num">4</span>Read the report</h3>
+        <div class="outputs">
+          <div class="out"><code>qc_report.html</code><p>Interactive, offline; tiles, findings, figures and the guide behind every “?”.</p></div>
+          <div class="out"><code>qc_features.tsv</code><p>One row per metric and scope: value, flag, cut, percentile, reason.</p></div>
+          <div class="out"><code>qc_samples.tsv</code><p>One row per sample: library, zeros, residual variance, outlier fence.</p></div>
+          <div class="out"><code>qc_report.md</code><p>The same report as markdown with PNG figures.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="limits" class="alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Limits</span>
+      <h2>What diuQC does not claim.</h2>
+    </div>
+    <div class="limits">
+      <div class="card reveal">
+        <h3>No cut predicts whether a method will fail</h3>
+        <p>The metrics were meant to get cuts calibrated on a benchmark.
+          Each of the 810 null partitions was labelled as failed when
+          limma or edgeR made at least one call, and the failure rate was
+          fitted against every metric, validated leaving one family of
+          datasets out. No metric separated the partitions that fail from
+          those that pass:</p>
+        <div class="auc" aria-label="Areas under the curve of the calibration">
+          <div class="auc-row"><span>Within a family</span>
+            <div class="auc-track"><div class="auc-fill" style="left:40%;right:40%"></div><div class="auc-mid"></div></div>
+            <span>0.4–0.6</span></div>
+          <div class="auc-row"><span>π0 and σ* across families</span>
+            <div class="auc-track"><div class="auc-fill" style="left:10%;right:80%"></div><div class="auc-mid"></div></div>
+            <span>0.1–0.2</span></div>
+        </div>
+        <p class="muted" style="margin-top:12px;font-size:.9rem">Area under
+          the curve; the line marks 0.5, a coin flip. The metrics describe
+          the dataset, while whether one random split produces calls
+          depends on which samples fall on each side.</p>
+        <p style="margin-bottom:0">So diuQC reports percentiles and
+          findings, not a verdict, and keeps fixed cuts only where the
+          literature gives them. The full negative result is in the
+          <a href="https://github.com/DonGazpachoWR/diuqc#cuts">README</a>.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Status and roadmap</h3>
+        <ul class="roadmap">
+          <li class="done"><i class="dot"></i><div><b>0.1 · diagnosis</b><span>Nine checks, reference percentiles, findings in plain words, reading guide.</span></div></li>
+          <li><i class="dot"></i><div><b>Genetic structure</b><span>An informational warning when replicates split into genotype-like clusters: add genotypes as a covariate or use a paired design.</span></div></li>
+          <li><i class="dot"></i><div><b>Quantifier effects</b><span>Beyond the signature: how the choice of quantifier changes the test.</span></div></li>
+          <li><i class="dot"></i><div><b>Method advice</b><span>Which DIU methods keep their error rate on data like yours, calibrated on a benchmark of DIU methods.</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="assets/logo.svg" alt="">diuQC</a>
+    <span>Adrian Berenguer-Agustí · I2SysBio (CSIC–Universitat de València)</span>
+    <span id="build-info"></span>
+    <a href="https://github.com/DonGazpachoWR/diuqc">Source on GitHub</a>
+  </div>
+</footer>
+
+<div class="tooltip" id="tooltip" role="tooltip"></div>
+<script src="assets/data/site-data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
